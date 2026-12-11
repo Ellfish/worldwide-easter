@@ -1,6 +1,9 @@
 # Worldwide Easter — Build Plan
 
 > **Status:** Implemented in `index.html` (M0–M4 complete and verified).
+> The landmark world is live through **M9** — all 28 landmarks, blended
+> environments, zone-spot egg spawner, and every egg partially hidden. See
+> `LANDMARK_WORLD_DESIGN.md` for the final M10 polish pass.
 > Source game: `C:\Users\elliot\repos\personal\dinosaur-easter\index.html`
 > (single-file, no dependencies). This clone lives in its own folder and leaves
 > the original game untouched.
@@ -181,9 +184,10 @@ copy, remove now-unused sounds and knobs, tidy CONFIG comments, write fresh
 
 ```
 C:\Users\elliot\repos\personal\worldwide-easter\
-├── BUILD_PLAN.md   ← this plan
-├── index.html      ← the entire game (created in M0)
-└── README.md       ← written in M4
+├── BUILD_PLAN.md               ← this plan
+├── LANDMARK_WORLD_DESIGN.md    ← next phase: landmark world design
+├── index.html                  ← the entire game (created in M0)
+└── README.md                   ← written in M4
 ```
 
 Optional afterwards: `git init` + GitHub, same commands as the original repo.

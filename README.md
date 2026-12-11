@@ -69,6 +69,55 @@ WORLDWIDE_EASTER.restart();
 - The ten egg designs are all carried over: zigzag, dots, waves, swirl,
   stripes, stars, hearts, diamonds, confetti and triangles.
 
+## Landmark world (M8 — all 28 landmarks)
+
+The meadow is now a world of landmark dioramas. All 28 landmarks appear:
+
+- **Uluru** in a red desert
+- **Stonehenge** in a green field
+- **Eiffel Tower** in a Paris park
+- **Brandenburg Gate** in a city square
+- **Buckingham Palace** in a London park
+- **Leaning Tower of Pisa** on an Italian lawn
+- **Sydney Opera House** on its harbour
+- **Golden Gate Bridge** over the bay
+- **Statue of Liberty** on her island
+- **Mont-Saint-Michel** on its tidal flats
+- **Easter Island** with its moai
+- **Great Pyramid of Giza** in the desert
+- **Petra** carved into rose-red rock
+- **Angkor Wat** rising from jungle
+- **Chichen Itzá** in the Yucatan green
+- **Machu Picchu** on its terraces
+- **The Colosseum** in Roman ruins
+- **The Acropolis** on its hill
+- **Victoria Falls** with mist and rainbow
+- **Blue Mosque** with domes and minarets
+- **Taj Mahal** with its reflecting pool
+- **The Great Wall of China** snaking over hills
+- **Neuschwanstein Castle** above its alpine lake
+- **Mount Fuji** with its snow cap
+- **Potala Palace** with prayer flags
+- **Sagrada Família** with its spires
+- **Christ the Redeemer** overlooking the city
+- **The Grand Palace** with golden Thai roofs
+
+- Every landmark carries a small nameplate showing its **name and country**.
+- One landmark per 1800px world cell, assigned deterministically — revisit a
+  coordinate and the same landmark is there.
+- Ground colours blend smoothly over ~600px between zones, with environment
+  decorations (spinifex, flowers, paving, waves, palms, ferns, columns,
+  pines, rocks, snow) masking the transition.
+- Every egg is partially hidden behind an environment cover — a red rock in the
+  desert, a grey slab in the field, a bush in the park, a planter in the city,
+  a fern in the jungle, rubble in the ruins, a pine branch in the alpine, or a
+  wet rock on the shore. None sit fully in the open.
+- Hidden eggs twinkle every ~3 seconds; the twinkle strengthens within 250px
+  and the egg peeks further out of cover within 120px.
+- Collected zone eggs are remembered and never respawn.
+
+See `LANDMARK_WORLD_DESIGN.md` for the M9–M10 milestones.
+
 ## Milestones delivered
 
 | Milestone | What it adds |
@@ -78,6 +127,11 @@ WORLDWIDE_EASTER.restart();
 | M2 | Dinosaurs removed everywhere; boxes only ever contain eggs; no death state |
 | M3 | Boxes removed everywhere; eggs in the meadow are the only source |
 | M4 | Box-free title composition, clean win screen, dead code removed, docs |
+| M5 | Landmark zone grid, blended ground, Uluru + Stonehenge, hidden/path eggs |
+| M6 | Nine more landmarks across park/city/water families, all eggs partially hidden |
+| M7 | Desert/jungle/ruins family: nine more landmarks, 20 total, all eggs covered |
+| M8 | Final eight landmarks — all 28 complete, alpine family added, all eggs covered |
+| M9 | Zone-spot egg spawner: three tucked + one path egg per landmark, collected spots never respawn, landmark nameplates with country |
 
 ## Files
 
