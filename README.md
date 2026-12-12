@@ -36,13 +36,12 @@ Everything tweakable is in the `CONFIG` block at the top of the `<script>` in
 const CONFIG = {
   EGGS_TO_WIN:        12,    // ← collect this many eggs to win
 
-  SPAWN_RING_MIN:     600,   // new eggs appear this far away (off-screen)
-  SPAWN_RING_MAX:     1100,
-  EGG_DENSITY:        14,    // eggs kept alive near the player
-  INITIAL_EGGS:       5,     // friendly eggs visible at the start
-  INITIAL_EGG_MIN:    170,
-  INITIAL_EGG_MAX:    460,
-  EGG_PICKUP_RADIUS:  34,    // walk this close to collect
+  LANDMARK_ZONE_SIZE: 1800,  // one landmark per world cell
+  PATH_SPOT_MIN:       240,  // easier eggs sit closer to the approach
+  PATH_SPOT_MAX:       340,
+  EGG_SPAWN_RADIUS:   2600,  // density is measured within this radius
+  EGG_DENSITY:          8,   // fewer eggs kept alive near the player
+  EGG_PICKUP_RADIUS:    34,  // walk this close to collect
 
   PLAYER_SPEED:       220,   // pixels / second
   EAT_ANIM_SECONDS:   0.6,   // flight + chomp once an egg is collected
@@ -60,12 +59,17 @@ WORLDWIDE_EASTER.restart();
 ## How the endless world works
 
 - Player, camera and eggs use world coordinates; the camera smoothly follows
-  the boy, so the meadow is effectively endless.
-- The game keeps `EGG_DENSITY` uncollected eggs alive within `SPAWN_RING_MAX`
-  of the player. New eggs appear in a ring 600–1100 px away and are rejected if
-  they would appear on-screen or too close to another egg.
-- Collected eggs vanish (with sparkles) and replacements spawn out in the
-  meadow. Uncollected eggs persist — the world remembers where you have been.
+  the boy, so the world is effectively endless.
+- Each 1800px landmark zone holds **two eggs**: one is tucked completely
+  **behind the landmark's own silhouette** — invisible from the front, no
+  twinkle, found by walking around behind the landmark — and one easier
+  **path egg**, partially hidden behind an environment cover.
+- The game keeps `EGG_DENSITY` (8) uncollected eggs alive within
+  `EGG_SPAWN_RADIUS` of the player, drawing from nearby zone spots.
+- Landmarks are dealt from a shuffled 28-card deck: **no landmark repeats
+  until all 28 have been seen**, then the deck reshuffles.
+- Collected zone spots are remembered and never respawn; uncollected eggs
+  persist because the world remembers where you have been.
 - The ten egg designs are all carried over: zigzag, dots, waves, swirl,
   stripes, stars, hearts, diamonds, confetti and triangles.
 
@@ -75,9 +79,9 @@ The meadow is now a world of landmark dioramas. All 28 landmarks appear:
 
 - **Uluru** in a red desert
 - **Stonehenge** in a green field
-- **Eiffel Tower** in a Paris park
+- **Eiffel Tower** in a Paris city plaza (Champ de Mars gravel, buildings all around)
 - **Brandenburg Gate** in a city square
-- **Buckingham Palace** in a London park
+- **Buckingham Palace** on its paved London forecourt with the Victoria Memorial
 - **Leaning Tower of Pisa** on an Italian lawn
 - **Sydney Opera House** on its harbour
 - **Golden Gate Bridge** over the bay
@@ -89,7 +93,7 @@ The meadow is now a world of landmark dioramas. All 28 landmarks appear:
 - **Angkor Wat** rising from jungle
 - **Chichen Itzá** in the Yucatan green
 - **Machu Picchu** on its terraces
-- **The Colosseum** in Roman ruins
+- **The Colosseum** in a Rome piazza
 - **The Acropolis** on its hill
 - **Victoria Falls** with mist and rainbow
 - **Blue Mosque** with domes and minarets
@@ -105,14 +109,28 @@ The meadow is now a world of landmark dioramas. All 28 landmarks appear:
 - Every landmark carries a small nameplate showing its **name and country**.
 - One landmark per 1800px world cell, assigned deterministically — revisit a
   coordinate and the same landmark is there.
+- Each landmark is drawn to resemble the real monument: the Eiffel Tower's
+  curved legs, arch and lattice, Petra's two-storey Treasury, El Castillo's
+  nine tiers and summit temple, Angkor Wat's five lotus towers and moat,
+  the Taj Mahal's onion dome and chattris, the Parthenon's colonnade above
+  Athens, and so on.
+- Environments match real-world surroundings: Paris/London/Rome are city
+  plazas with Haussmann-style buildings ringing the outskirts (trees still
+  welcome), while deserts, jungles, harbours and alpine slopes keep their
+  native decor.
 - Ground colours blend smoothly over ~600px between zones, with environment
   decorations (spinifex, flowers, paving, waves, palms, ferns, columns,
   pines, rocks, snow) masking the transition.
-- Every egg is partially hidden behind an environment cover — a red rock in the
-  desert, a grey slab in the field, a bush in the park, a planter in the city,
-  a fern in the jungle, rubble in the ruins, a pine branch in the alpine, or a
-  wet rock on the shore. None sit fully in the open.
-- Hidden eggs twinkle every ~3 seconds; the twinkle strengthens within 250px
+- Each zone's **path egg** is partially hidden behind an environment cover —
+  a red rock in the desert, a grey slab in the field, a bush in the park, a
+  planter in the city, a fern in the jungle, rubble in the ruins, a pine
+  branch in the alpine, or a wet rock on the shore. None sit fully in the
+  open.
+- Each zone's other egg is tucked **behind the landmark itself** — no
+  twinkle, no cover; walk around behind the landmark to find it. A pixel
+  coverage test confirms 27 of 28 silhouettes hide the egg completely; the
+  open-lattice Eiffel Tower still covers ~75% of it.
+- Path eggs twinkle every ~3 seconds; the twinkle strengthens within 250px
   and the egg peeks further out of cover within 120px.
 - Collected zone eggs are remembered and never respawn.
 
@@ -131,7 +149,9 @@ See `LANDMARK_WORLD_DESIGN.md` for the M9–M10 milestones.
 | M6 | Nine more landmarks across park/city/water families, all eggs partially hidden |
 | M7 | Desert/jungle/ruins family: nine more landmarks, 20 total, all eggs covered |
 | M8 | Final eight landmarks — all 28 complete, alpine family added, all eggs covered |
-| M9 | Zone-spot egg spawner: three tucked + one path egg per landmark, collected spots never respawn, landmark nameplates with country |
+| M9 | Zone-spot egg spawner: one egg hidden behind each landmark itself (walk behind it to find it) + one path egg per zone, collected spots never respawn, landmark nameplates with country, no landmark repeats until all 28 are seen |
+| M10 | Landmark accuracy pass: all 28 redrawn to match the real monuments (Eiffel's curved legs/arch/lattice, Petra's Treasury, Angkor's lotus towers, etc.); environments matched to real surroundings (Eiffel/Buckingham/Colosseum moved to city plazas); city buildings on zone outskirts; per-silhouette egg-occlusion verified (27/28 fully hidden, Eiffel ~75%) |
+| M10b | Revision pass: Sydney's billowing sails, flatter/wider Golden Gate, cake-tin Colosseum with open arena, broader Great Wall, bigger Christ statue; much denser background details in every environment (higher prop probabilities + a second accent detail on ~28% of tiles); refreshed screenshots |
 
 ## Files
 

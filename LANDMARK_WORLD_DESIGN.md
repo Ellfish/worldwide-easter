@@ -1,18 +1,23 @@
 # Worldwide Easter — Landmark World Design
 
-> **Status:** **M9 implemented** — the ring spawner is gone. Eggs now come
-> from four fixed zone spots per landmark (three tucked + one easier path egg),
-> collected spots never respawn, every egg is partially hidden behind an
-> environment cover, and each landmark shows a nameplate with its name and
-> country. M10 is pending.
-> Decisions locked in: **large diorama zones** (~1800px) and **cover-spot egg
-> hiding with twinkles**.
+> **Status:** **M10 visual polish done** — all 28 landmarks redrawn to
+> resemble the real monuments (Eiffel's curved legs, arch and lattice shaft;
+> Petra's two-storey Treasury with tholos and urn; El Castillo's nine tiers
+> and summit temple; Angkor Wat's five lotus-bud towers and moat; the Taj
+> Mahal's onion dome and chattris; the Parthenon above Athens; and more).
+> Environments now match real-world surroundings: Eiffel/Buckingham/Colosseum
+> moved from park/ruins to **city plazas**, and city zones grow Haussmann-
+> style buildings on their outskirts while the monument plaza stays open.
+> Behind-egg hiding is verified per silhouette by a pixel-coverage test:
+> **27/28 landmarks fully occlude the egg**; the open-lattice Eiffel Tower
+> covers ~75%. `screenshots/NN-*.jpg` holds the refreshed set of 28 shots.
 
 The endless meadow becomes an endless *world*: procedurally placed landmark
 dioramas — Uluru in a red desert, Stonehenge in a green field, the Sydney Opera
 House on its harbour — blending smoothly into each other as the boy travels.
-Eggs are tucked semi-hidden behind cover props, with a gentle twinkle so they
-are discoverable without becoming a pixel hunt.
+Path eggs are tucked semi-hidden behind cover props with a gentle twinkle so
+they are discoverable without becoming a pixel hunt; each zone's other egg is
+hidden behind the landmark itself and rewards exploring around the back.
 
 Source: `index.html` in this folder (single file, no dependencies). The original
 `dinosaur-easter` game is unaffected.
@@ -136,13 +141,19 @@ when off-screen.
 ### Egg spawning rewiring
 
 - The current `wildEggs` ring spawner is replaced by a **zone-spot spawner**:
-  - eggs exist at zone hide spots/path spots in cells near the player;
-  - a density manager keeps `EGG_DENSITY` (default 14) eggs alive near the
+  - eggs exist at zone spots in cells near the player;
+  - a density manager keeps `EGG_DENSITY` (default 8) eggs alive near the
     boy by activating the nearest unfilled spots;
-  - collected spots are remembered by a `collectedSpots` set (keyed by
-    zone + spot index), so eggs never respawn where you already found them;
-  - because zones are deterministic, exploring new ground always uncovers
-    new spots — the win is always reachable, and faster movement equals
+  - each zone holds one egg hidden **behind the landmark itself** (per-
+    landmark offsets in `LANDMARK_HIDE`, no cover, no twinkle, no peek —
+    the landmark's silhouette does all the hiding) and one easier path egg
+    behind a cover prop;
+  - collected spots are remembered per zone (`behind`/`path` flags), so
+    eggs never respawn where you already found them;
+  - landmarks are dealt from a shuffled 28-card deck, so no landmark repeats
+    until all 28 have been seen, then the deck reshuffles;
+  - because zones are deterministic once created, exploring new ground always
+    uncovers new spots — the win is always reachable, and faster movement equals
     faster eggs.
 
 ---
@@ -152,15 +163,15 @@ when off-screen.
 ```js
 const CONFIG = {
   EGGS_TO_WIN:          12,    // unchanged win condition
-  EGG_DENSITY:           14,   // eggs kept active near the player
+  EGG_DENSITY:            8,   // fewer eggs kept active near the player
   EGG_PICKUP_RADIUS:     34,
 
   LANDMARK_ZONE_SIZE:   1800,  // one landmark per world cell
   LANDMARK_BLEND:        600,  // soft blend width between zones
   LANDMARK_CACHE:          6,  // nearby zones kept alive (later milestone)
 
-  HIDE_SPOTS_PER_ZONE:     1, // pilot: hidden + path; grows to 3 in M9
-  PATH_EGGS_PER_ZONE:      1, // guaranteed open egg per landmark
+  HIDE_SPOTS_PER_ZONE:     1, // one egg behind the landmark itself
+  PATH_EGGS_PER_ZONE:      1, // guaranteed cover-hidden egg per landmark
   TWINKLE_INTERVAL:       3.0, // seconds between sparkles
   TWINKLE_RANGE:          250, // twinkle strengthens inside this radius
   PEEK_RANGE:             120, // egg peeks further from cover inside this
@@ -223,21 +234,49 @@ place eggs on shore; performance stays smooth.
 Taj Mahal, Great Wall, Neuschwanstein, Mount Fuji, Potala Palace, Sagrada
 Família, Christ the Redeemer, Grand Palace.
 **Run & test:** all 28 landmarks can appear across a long walk; each has at
-least one obvious and one tucked egg.
+least one cover-hidden egg and one behind-the-landmark egg.
 
 ### M9 — Egg spawner + hide polish — **DONE**
-The ring spawner is replaced by the zone-spot spawner: four fixed spots per
-landmark zone (three tucked, one easier path egg), with per-spot collected
-memory, twinkle intensity ramp, and peek behaviour.
+The ring spawner is replaced by the zone-spot spawner: two fixed spots per
+landmark zone — one egg tucked completely **behind the landmark's own
+silhouette** (per-landmark offsets in `LANDMARK_HIDE`; no cover, twinkle, or
+peek, so it can be fully invisible and is found by walking around behind the
+landmark) plus one easier path egg behind a cover prop — with per-spot
+collected memory, twinkle intensity ramp, peek behaviour, and a shuffled
+28-landmark deck so no landmark repeats until all 28 have been seen.
 **Run & test:** egg density stays near the target around the player; found
 spots never respawn; a full 12-egg run plays naturally without dead zones.
 
-### M10 — Performance, polish, docs
-Tile/zone culling audit, decoration density tuning, transition props, title
-screen hint ("explore the world's landmarks…"), README/BUILD_PLAN update,
-acceptance checklist.
-**Run & test:** smooth 60fps in a long walk across many biomes; zero console
-errors; `node --check` passes.
+### M10 — Landmark accuracy + environment pass — **DONE**
+All 28 landmark draw functions rewritten to resemble the real monuments:
+Eiffel's curved legs, decorative arch, two platforms and lattice shaft;
+Brandenburg's paired Doric columns and quadriga; Buckingham's window rows and
+Victoria Memorial; Petra's two-storey Treasury; Angkor Wat's five lotus-bud
+towers and moat; El Castillo's nine tiers and summit temple; the Taj Mahal's
+onion dome, chattris and cypress gardens; the Parthenon's colonnade above
+Athens; Huayna Picchu behind Machu Picchu's terraces; and more.
+Environments matched to real-world surroundings: **Eiffel and Buckingham
+moved from park to city**, **Colosseum from ruins to city**, and city zones
+now scatter Haussmann-style buildings on their outskirts (never within
+~430px of the monument itself).
+Behind-egg offsets re-tuned per silhouette (`LANDMARK_HIDE`) and verified by
+a pixel-coverage test on the game canvas: **27/28 fully occluded**; the
+open-lattice Eiffel Tower covers ~75% of its egg. All 28 in-world screenshots
+refreshed under `screenshots/`.
+**Revision pass (user feedback):** Sydney's shells are now wind-filled
+spinnaker sails (billowing luff, hollow leech); Golden Gate's towers moved
+wide apart with shorter heights and flatter cables; the Colosseum is a clean
+elliptical "cake tin" with an open arena and only a small broken rim wedge;
+the Great Wall is a broad crenellated band with large watchtowers; Christ
+the Redeemer's statue roughly doubled in size (long robe, wide arms, small
+head). Background decoration density raised ~50% in every environment,
+then raised again with higher prop probabilities and a second accent
+detail on ~28% of tiles.
+All five changed silhouettes re-verified at full egg occlusion (Golden
+Gate's towers widened to 28px to cover the last 1px slivers).
+**Run & test:** zero console errors across a 90-zone traversal; `node
+--check` passes; behind-egg pickup works; first 28 zones still unique;
+~60fps measured on title and in-game.
 
 ---
 
@@ -249,8 +288,11 @@ errors; `node --check` passes.
       country.
 - [ ] Environment borders blend with no visible hard lines over at least
       ~500px.
-- [ ] Eggs are semi-hidden behind one cover prop, ≥60% visible, with a
-      twinkle that strengthens within 250px and a peek within 120px.
+- [ ] Each zone's path egg is semi-hidden behind one cover prop, ≥60% visible,
+      with a twinkle that strengthens within 250px and a peek within 120px.
+- [ ] Each zone's other egg sits behind the landmark's own silhouette at its
+      `LANDMARK_HIDE` offset — invisible from the front (no twinkle, no peek)
+      and collectable by walking behind the landmark.
 - [ ] One easier-to-spot (but still partially hidden) egg per zone guarantees progress; the full 12-egg win is
       reachable in a normal session.
 - [ ] `EGG_DENSITY` is respected; collected spots never respawn.

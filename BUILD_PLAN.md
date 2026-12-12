@@ -1,9 +1,12 @@
 # Worldwide Easter — Build Plan
 
 > **Status:** Implemented in `index.html` (M0–M4 complete and verified).
-> The landmark world is live through **M9** — all 28 landmarks, blended
-> environments, zone-spot egg spawner, and every egg partially hidden. See
-> `LANDMARK_WORLD_DESIGN.md` for the final M10 polish pass.
+> The landmark world is live through **M10 visual polish** — all 28 landmarks
+> redrawn to match the real monuments, environments matched to real-world
+> surroundings (Eiffel/Buckingham/Colosseum are city plazas), two eggs per
+> landmark zone (one hidden behind the landmark itself, one cover-hidden path
+> egg), and a shuffled landmark deck so no landmark repeats until all 28 have
+> been seen. Behind-egg occlusion is pixel-verified: 27/28 fully hidden.
 > Source game: `C:\Users\elliot\repos\personal\dinosaur-easter\index.html`
 > (single-file, no dependencies). This clone lives in its own folder and leaves
 > the original game untouched.
@@ -102,7 +105,7 @@ line: move + restart + mute (no open-box hints); touch line becomes
 ```js
 const CONFIG = {
   EGGS_TO_WIN:      12,     // ← the only end-game trigger
-  EGG_DENSITY:      14,     // eggs kept alive near the player
+  EGG_DENSITY:       8,     // fewer eggs kept alive near the player
   SPAWN_RING_MIN:   600,    // new eggs appear this far away (off-screen)
   SPAWN_RING_MAX:   1100,
   INITIAL_EGGS:     5,     // friendly eggs visible at the start
